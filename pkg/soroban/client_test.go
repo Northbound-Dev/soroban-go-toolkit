@@ -39,7 +39,7 @@ func serveResult(t *testing.T, result string, capture *capturedRequest) http.Han
 			*capture = req
 		}
 		w.Header().Set("Content-Type", "application/json")
-		fmt.Fprintf(w, `{"jsonrpc":"2.0","id":%d,"result":%s}`, req.ID, result)
+		_, _ = fmt.Fprintf(w, `{"jsonrpc":"2.0","id":%d,"result":%s}`, req.ID, result)
 	}
 }
 
@@ -223,7 +223,7 @@ func TestCallAssignsIncreasingIDs(t *testing.T) {
 		mu.Unlock()
 
 		w.Header().Set("Content-Type", "application/json")
-		fmt.Fprintf(w, `{"jsonrpc":"2.0","id":%d,"result":{"status":"healthy"}}`, req.ID)
+		_, _ = fmt.Fprintf(w, `{"jsonrpc":"2.0","id":%d,"result":{"status":"healthy"}}`, req.ID)
 	})
 
 	ctx := context.Background()
@@ -249,7 +249,7 @@ func TestCallAssignsIncreasingIDs(t *testing.T) {
 func TestCallRPCError(t *testing.T) {
 	client := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
-		fmt.Fprint(w, `{"jsonrpc":"2.0","id":1,"error":{"code":-32601,"message":"method not found"}}`)
+		_, _ = fmt.Fprint(w, `{"jsonrpc":"2.0","id":1,"error":{"code":-32601,"message":"method not found"}}`)
 	})
 
 	_, err := client.GetHealth(context.Background())
@@ -272,7 +272,7 @@ func TestCallRPCError(t *testing.T) {
 func TestCallRPCErrorWithData(t *testing.T) {
 	client := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
-		fmt.Fprint(w, `{"jsonrpc":"2.0","id":1,"error":{"code":-32602,"message":"invalid params","data":"key is not valid base64"}}`)
+		_, _ = fmt.Fprint(w, `{"jsonrpc":"2.0","id":1,"error":{"code":-32602,"message":"invalid params","data":"key is not valid base64"}}`)
 	})
 
 	_, err := client.GetLedgerEntries(context.Background(), "not-base64")
@@ -293,7 +293,7 @@ func TestCallRPCErrorWithData(t *testing.T) {
 func TestCallHTTPError(t *testing.T) {
 	client := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusTooManyRequests)
-		fmt.Fprint(w, "rate limit exceeded")
+		_, _ = fmt.Fprint(w, "rate limit exceeded")
 	})
 
 	_, err := client.GetHealth(context.Background())
@@ -316,7 +316,7 @@ func TestCallHTTPError(t *testing.T) {
 func TestCallMalformedJSON(t *testing.T) {
 	client := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
-		fmt.Fprint(w, `{"jsonrpc":"2.0","id":1,"result":{`)
+		_, _ = fmt.Fprint(w, `{"jsonrpc":"2.0","id":1,"result":{`)
 	})
 
 	if _, err := client.GetHealth(context.Background()); err == nil {
@@ -328,7 +328,7 @@ func TestCallRejectsMismatchedID(t *testing.T) {
 	client := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		// Deliberately not the id the client sent.
-		fmt.Fprint(w, `{"jsonrpc":"2.0","id":999999,"result":{"status":"healthy"}}`)
+		_, _ = fmt.Fprint(w, `{"jsonrpc":"2.0","id":999999,"result":{"status":"healthy"}}`)
 	})
 
 	if _, err := client.GetHealth(context.Background()); err == nil {
@@ -343,7 +343,7 @@ func TestCallEmptyResult(t *testing.T) {
 			t.Errorf("decode request: %v", err)
 		}
 		w.Header().Set("Content-Type", "application/json")
-		fmt.Fprintf(w, `{"jsonrpc":"2.0","id":%d}`, captured.ID)
+		_, _ = fmt.Fprintf(w, `{"jsonrpc":"2.0","id":%d}`, captured.ID)
 	})
 
 	if _, err := client.GetHealth(context.Background()); err == nil {
@@ -374,7 +374,7 @@ func TestWithHeaders(t *testing.T) {
 		gotAuth = r.Header.Get("Authorization")
 		gotCustom = r.Header.Get("X-Custom-Header")
 		w.Header().Set("Content-Type", "application/json")
-		fmt.Fprint(w, `{"jsonrpc":"2.0","id":1,"result":{"status":"healthy"}}`)
+		_, _ = fmt.Fprint(w, `{"jsonrpc":"2.0","id":1,"result":{"status":"healthy"}}`)
 	}))
 	t.Cleanup(srv.Close)
 

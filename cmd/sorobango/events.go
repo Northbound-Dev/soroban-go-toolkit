@@ -62,11 +62,11 @@ func printEvents(w io.Writer, out eventsOutput) {
 	if out.Cursor != "" {
 		fmt.Fprintf(w, "cursor:        %s\n", out.Cursor)
 	}
-	fmt.Fprintln(w)
+	_, _ = fmt.Fprintln(w)
 
 	for i, event := range out.Events {
 		if i > 0 {
-			fmt.Fprintln(w)
+			_, _ = fmt.Fprintln(w)
 		}
 		fmt.Fprintf(w, "event %d:\n", i+1)
 		fmt.Fprintf(w, "  contract:    %s\n", event.ContractAddress)
@@ -110,19 +110,21 @@ pagination options. This is useful for building indexers, monitoring dApp
 activity, or analyzing contract behavior over time.`,
 		Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
+			if transactionID != "" {
+				return fmt.Errorf("filtering events by transaction hash is unsupported by Stellar RPC")
+			}
 			client, err := opts.client()
 			if err != nil {
 				return err
 			}
 
 			var filters *soroban.EventFilters
-			if len(contractIDs) > 0 || len(eventTypes) > 0 || startLedger > 0 || stopLedger > 0 || transactionID != "" {
+			if len(contractIDs) > 0 || len(eventTypes) > 0 || startLedger > 0 || stopLedger > 0 {
 				filters = &soroban.EventFilters{
-					ContractIDs:   contractIDs,
-					Types:         eventTypes,
-					StartLedger:   startLedger,
-					StopLedger:    stopLedger,
-					TransactionID: transactionID,
+					ContractIDs: contractIDs,
+					Types:       eventTypes,
+					StartLedger: startLedger,
+					StopLedger:  stopLedger,
 				}
 			}
 
