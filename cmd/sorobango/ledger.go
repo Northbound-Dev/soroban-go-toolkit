@@ -102,7 +102,7 @@ error, so fewer entries than keys means those entries are absent.`,
 				fmt.Fprintf(w, "found:         %d of %d keys\n", len(resp.Entries), len(args))
 
 				for _, entry := range resp.Entries {
-					fmt.Fprintln(w)
+					_, _ = fmt.Fprintln(w)
 					fmt.Fprintf(w, "key:           %s\n", entry.Key)
 					fmt.Fprintf(w, "last modified: ledger %d\n", entry.LastModifiedLedgerSeq)
 					if ttl, ok := entry.Expires(); ok {

@@ -27,7 +27,7 @@ func printTransactions(w io.Writer, out transactionsOutput) {
 	if out.Cursor != "" {
 		fmt.Fprintf(w, "next cursor:   %s\n", out.Cursor)
 	}
-	fmt.Fprintln(w)
+	_, _ = fmt.Fprintln(w)
 
 	for i, tx := range out.Transactions {
 		fmt.Fprintf(w, "[%d] Ledger %d | Status: %s | AppOrder: %d\n", i+1, tx.Ledger, tx.Status, tx.ApplicationOrder)

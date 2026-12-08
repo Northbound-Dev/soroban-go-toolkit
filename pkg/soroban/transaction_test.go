@@ -111,15 +111,15 @@ func TestSendAndAwaitTransaction(t *testing.T) {
 
 		w.Header().Set("Content-Type", "application/json")
 		if req.Method == "sendTransaction" {
-			fmt.Fprintf(w, `{"jsonrpc":"2.0","id":%d,"result":{"status":"PENDING","hash":"abc123hash","latestLedger":100}}`, req.ID)
+			_, _ = fmt.Fprintf(w, `{"jsonrpc":"2.0","id":%d,"result":{"status":"PENDING","hash":"abc123hash","latestLedger":100}}`, req.ID)
 			return
 		}
 		if req.Method == "getTransaction" {
 			// First poll returns NOT_FOUND, second poll returns SUCCESS
 			if calls <= 2 {
-				fmt.Fprintf(w, `{"jsonrpc":"2.0","id":%d,"result":{"status":"NOT_FOUND","latestLedger":101}}`, req.ID)
+				_, _ = fmt.Fprintf(w, `{"jsonrpc":"2.0","id":%d,"result":{"status":"NOT_FOUND","latestLedger":101}}`, req.ID)
 			} else {
-				fmt.Fprintf(w, `{"jsonrpc":"2.0","id":%d,"result":{"status":"SUCCESS","latestLedger":102,"ledger":102,"resultXdr":"AAAAAQ=="}}`, req.ID)
+				_, _ = fmt.Fprintf(w, `{"jsonrpc":"2.0","id":%d,"result":{"status":"SUCCESS","latestLedger":102,"ledger":102,"resultXdr":"AAAAAQ=="}}`, req.ID)
 			}
 			return
 		}

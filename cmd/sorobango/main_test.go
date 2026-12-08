@@ -28,7 +28,7 @@ func serveRPCResult(t *testing.T, result string) http.HandlerFunc {
 			return
 		}
 		w.Header().Set("Content-Type", "application/json")
-		fmt.Fprintf(w, `{"jsonrpc":"2.0","id":%d,"result":%s}`, req.ID, result)
+		_, _ = fmt.Fprintf(w, `{"jsonrpc":"2.0","id":%d,"result":%s}`, req.ID, result)
 	}
 }
 
@@ -173,7 +173,7 @@ func TestSimulateCommandReadsEnvelopeFromStdin(t *testing.T) {
 		}
 		got = req.Params.Transaction
 		w.Header().Set("Content-Type", "application/json")
-		fmt.Fprintf(w, `{"jsonrpc":"2.0","id":%d,"result":{"latestLedger":1,"minResourceFee":"100"}}`, req.ID)
+		_, _ = fmt.Fprintf(w, `{"jsonrpc":"2.0","id":%d,"result":{"latestLedger":1,"minResourceFee":"100"}}`, req.ID)
 	}
 
 	// Trailing whitespace is what a real "simulate - < file" invocation sends.
