@@ -2,89 +2,103 @@ package soroban
 
 import (
 	"context"
+	"encoding/json"
+	"net/http"
+	"reflect"
+	"sync"
 	"testing"
 )
 
 func TestGetEvents(t *testing.T) {
+	const contract = "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC"
+	const result = `{"latestLedger":200,"oldestLedger":100,"events":[{"type":"contract","ledger":151,"ledgerClosedAt":"2021-01-01T00:00:00Z","contractId":"` + contract + `","id":"event1","topic":["AAAAAQ=="],"value":"AAAAAg==","txHash":"hash1"}],"cursor":"next"}`
 	tests := []struct {
 		name       string
 		req        *GetEventsRequest
-		result     string
-		wantLedger uint32
-		wantCount  int
+		wantParams string
 	}{
 		{
-			name:       "no filters",
-			req:        &GetEventsRequest{},
-			result:     `{"latestLedger":1339385,"events":[{"contractAddress":"CAXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX","topics":["abc123"],"data":"AAAAAQ==","ledger":1339385,"ledgerCloseTime":1609459200,"id":"event1","pagingToken":"cursor123"}],"cursor":"cursor123"}`,
-			wantLedger: 1339385,
-			wantCount:  1,
+			name: "indexed range and filter",
+			req: &GetEventsRequest{Limit: 2, Filters: &EventFilters{
+				StartLedger: 150, StopLedger: 151, ContractIDs: []string{contract},
+				Types: []string{"contract"}, Topics: [][]string{{"AAAAAQ==", "**"}},
+			}},
+			wantParams: `{"startLedger":150,"endLedger":152,"filters":[{"type":"contract","contractIds":["` + contract + `"],"topics":[["AAAAAQ==","**"]]}],"pagination":{"limit":2}}`,
 		},
 		{
-			name: "with contract filter",
-			req: &GetEventsRequest{
-				Filters: &EventFilters{
-					ContractIDs: []string{"CAXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX"},
-				},
-			},
-			result:     `{"latestLedger":1339385,"events":[{"contractAddress":"CAXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX","topics":["def456"],"data":"AAAAAg==","ledger":1339385,"ledgerCloseTime":1609459260,"id":"event2","pagingToken":"cursor456"}],"cursor":"cursor456"}`,
-			wantLedger: 1339385,
-			wantCount:  1,
+			name:       "resume from cursor",
+			req:        &GetEventsRequest{Cursor: "previous", Limit: 10, Order: "asc"},
+			wantParams: `{"pagination":{"cursor":"previous","limit":10}}`,
 		},
 		{
-			name: "with pagination",
-			req: &GetEventsRequest{
-				Cursor: "starting_cursor",
-				Limit:  10,
-				Order:  "asc",
-			},
-			result:     `{"latestLedger":1339385,"events":[{"contractAddress":"CAXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX","topics":["ghi789"],"data":"AAAAAw==","ledger":1339385,"ledgerCloseTime":1609459320,"id":"event3","pagingToken":"cursor789"}],"cursor":"cursor789"}`,
-			wantLedger: 1339385,
-			wantCount:  1,
+			name:       "default starts from latest ledger",
+			wantParams: `{"startLedger":200}`,
 		},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			var captured capturedRequest
-			client := newTestClient(t, serveResult(t, tt.result, &captured))
-
-			resp, err := client.GetEvents(context.Background(), tt.req)
+			var mu sync.Mutex
+			events := serveResult(t, result, &captured)
+			var ledger capturedRequest
+			latest := serveResult(t, `{"sequence":200}`, &ledger)
+			client := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
+				mu.Lock()
+				defer mu.Unlock()
+				if tt.req == nil && ledger.Method == "" {
+					latest(w, r)
+					return
+				}
+				events(w, r)
+			})
+			got, err := client.GetEvents(context.Background(), tt.req)
 			if err != nil {
-				t.Fatalf("GetEvents() returned error: %v", err)
+				t.Fatal(err)
 			}
-
+			mu.Lock()
+			defer mu.Unlock()
+			if tt.req == nil && ledger.Method != "getLatestLedger" {
+				t.Fatalf("default ledger method = %q", ledger.Method)
+			}
 			if captured.Method != "getEvents" {
-				t.Errorf("method = %q, want getEvents", captured.Method)
+				t.Fatalf("method = %q, want getEvents", captured.Method)
+			}
+			var gotParams, wantParams any
+			if err := json.Unmarshal(captured.Params, &gotParams); err != nil {
+				t.Fatal(err)
+			}
+			if err := json.Unmarshal([]byte(tt.wantParams), &wantParams); err != nil {
+				t.Fatal(err)
+			}
+			if !reflect.DeepEqual(gotParams, wantParams) {
+				t.Errorf("params = %s, want %s", captured.Params, tt.wantParams)
 			}
 
-			if resp.LatestLedger != tt.wantLedger {
-				t.Errorf("LatestLedger = %d, want %d", resp.LatestLedger, tt.wantLedger)
+			want := &GetEventsResponse{
+				LatestLedger: 200, OldestLedger: 100, Cursor: "next",
+				Events: []Event{{
+					ContractAddress: contract, Topics: []string{"AAAAAQ=="}, Data: "AAAAAg==",
+					Ledger: 151, LedgerCloseTime: 1609459200, ID: "event1", Type: "contract", TransactionHash: "hash1",
+				}},
 			}
-			if len(resp.Events) != tt.wantCount {
-				t.Errorf("got %d events, want %d", len(resp.Events), tt.wantCount)
+			if !reflect.DeepEqual(got, want) {
+				t.Errorf("response = %+v, want %+v", got, want)
 			}
 		})
 	}
 }
 
-func TestGetEventsWithNilRequest(t *testing.T) {
-	var captured capturedRequest
-	client := newTestClient(t, serveResult(t, `{"latestLedger":1339385,"events":[]}`, &captured))
-
-	resp, err := client.GetEvents(context.Background(), nil)
-	if err != nil {
-		t.Fatalf("GetEvents() returned error: %v", err)
-	}
-
-	if captured.Method != "getEvents" {
-		t.Errorf("method = %q, want getEvents", captured.Method)
-	}
-	// Params may be null when request is nil, which is valid JSON-RPC
-	if resp.LatestLedger != 1339385 {
-		t.Errorf("LatestLedger = %d, want 1339385", resp.LatestLedger)
-	}
-	if len(resp.Events) != 0 {
-		t.Errorf("got %d events, want 0", len(resp.Events))
+func TestGetEventsRejectsUnsupportedQueries(t *testing.T) {
+	for _, req := range []GetEventsRequest{
+		{Order: "desc"},
+		{Limit: -1},
+		{Cursor: "previous", Filters: &EventFilters{StartLedger: 150}},
+		{Filters: &EventFilters{StartLedger: 150, StopLedger: 149}},
+		{Filters: &EventFilters{TransactionID: "hash1"}},
+	} {
+		if _, err := buildEventQuery(&req); err == nil {
+			t.Errorf("buildEventQuery(%+v) succeeded", req)
+		}
 	}
 }

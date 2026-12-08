@@ -24,7 +24,7 @@ This roadmap outlines the past achievements, current sprint objectives, and futu
 
 ## Phase 1: Core Protocol & RPC Coverage (Completed)
 
-- [x] **Full Stellar RPC 21+ Method Support**:
+- [x] **Core Stellar RPC coverage**:
   - `getHealth` — endpoint connectivity & readiness probe
   - `getLatestLedger` — sequence, close time, protocol version
   - `getLedgerEntries` — fetch raw ledger keys & storage entries
@@ -62,7 +62,7 @@ Focuses on lowering onboarding friction, providing automated release tooling, an
   - Dedicated landing page in `website/` with isolated deployment configuration
   - Removal of obsolete seed files; centralized tracking in `ROADMAP.md`
 - [x] **Standardized Issue & PR Infrastructure**:
-  - Drips Wave contributor task templates (`.github/ISSUE_TEMPLATE/wave_task.md`) with explicit complexity sizing and acceptance criteria
+  - Contributor task template (`.github/ISSUE_TEMPLATE/01_wave_task.yml`) with complexity and acceptance criteria
   - Structured PR template (`.github/pull_request_template.md`) enforcing test coverage and lint verification
   - Automation scripts via `Makefile` (`make test`, `make lint`, `make cover`, `make build`)
 - [x] **Release Engineering**:

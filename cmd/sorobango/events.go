@@ -3,7 +3,6 @@ package main
 import (
 	"fmt"
 	"io"
-	"strings"
 
 	"github.com/spf13/cobra"
 
@@ -30,6 +29,8 @@ type eventOutput struct {
 	LedgerCloseTime uint64   `json:"ledgerCloseTime"`
 	ID              string   `json:"id"`
 	PagingToken     string   `json:"pagingToken,omitempty"`
+	Type            string   `json:"type,omitempty"`
+	TransactionHash string   `json:"txHash,omitempty"`
 }
 
 func newEventsOutput(resp *soroban.GetEventsResponse) eventsOutput {
@@ -43,6 +44,8 @@ func newEventsOutput(resp *soroban.GetEventsResponse) eventsOutput {
 			LedgerCloseTime: event.LedgerCloseTime,
 			ID:              event.ID,
 			PagingToken:     event.PagingToken,
+			Type:            event.Type,
+			TransactionHash: event.TransactionHash,
 		}
 	}
 
@@ -72,19 +75,15 @@ func printEvents(w io.Writer, out eventsOutput) {
 		fmt.Fprintf(w, "  ledger:      %d\n", event.Ledger)
 		fmt.Fprintf(w, "  ledger time: %d\n", event.LedgerCloseTime)
 		fmt.Fprintf(w, "  id:          %s\n", event.ID)
+		if event.Type != "" {
+			fmt.Fprintf(w, "  type:        %s\n", event.Type)
+		}
+		if event.TransactionHash != "" {
+			fmt.Fprintf(w, "  tx hash:     %s\n", event.TransactionHash)
+		}
 		if event.PagingToken != "" {
 			fmt.Fprintf(w, "  paging tok:  %s\n", event.PagingToken)
 		}
-	}
-}
-
-// parseEventOrder maps the flag value for event order.
-func parseEventOrder(value string) (string, error) {
-	switch strings.ToLower(value) {
-	case "asc", "desc":
-		return strings.ToLower(value), nil
-	default:
-		return "", fmt.Errorf("invalid order %q, must be asc or desc", value)
 	}
 }
 
@@ -125,8 +124,6 @@ activity, or analyzing contract behavior over time.`,
 					StopLedger:    stopLedger,
 					TransactionID: transactionID,
 				}
-				// If both StartLedger/StopLedger and LedgerBounds are set,
-				// StartLedger/StopLedger takes precedence (more specific)
 			}
 
 			req := &soroban.GetEventsRequest{
@@ -151,12 +148,12 @@ activity, or analyzing contract behavior over time.`,
 	flags := cmd.Flags()
 	flags.StringVar(&cursor, "cursor", "", "pagination cursor (from previous response)")
 	flags.Int32Var(&limit, "limit", 0, "maximum number of events to return (0 = server default)")
-	flags.StringVar(&order, "order", "", "event order: asc or desc (empty = server default)")
+	flags.StringVar(&order, "order", "", "event order (asc only)")
 	flags.Var(&contractIDs, "contract-id", "contract address to filter by (can be repeated)")
 	flags.Var(&eventTypes, "type", "event type to filter by (can be repeated)")
 	flags.Uint32Var(&startLedger, "start-ledger", 0, "minimum ledger (inclusive) to consider")
 	flags.Uint32Var(&stopLedger, "stop-ledger", 0, "maximum ledger (inclusive) to consider")
-	flags.StringVar(&transactionID, "transaction-id", "", "transaction hash to filter events by")
+	flags.StringVar(&transactionID, "transaction-id", "", "transaction hash (unsupported by Stellar RPC)")
 
 	return cmd
 }
