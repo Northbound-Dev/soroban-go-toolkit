@@ -72,52 +72,52 @@ func newTransactionOutput(resp *soroban.TransactionResponse) transactionOutput {
 
 func printTransaction(w io.Writer, out transactionOutput) {
 	if out.Status != "" {
-		fmt.Fprintf(w, "status:          %s\n", out.Status)
+		_, _ = fmt.Fprintf(w, "status:          %s\n", out.Status)
 	}
-	fmt.Fprintf(w, "latest ledger:   %d\n", out.LatestLedger)
+	_, _ = fmt.Fprintf(w, "latest ledger:   %d\n", out.LatestLedger)
 	if out.Hash != "" {
-		fmt.Fprintf(w, "hash:            %s\n", out.Hash)
+		_, _ = fmt.Fprintf(w, "hash:            %s\n", out.Hash)
 	}
 	if out.Ledger > 0 {
-		fmt.Fprintf(w, "ledger:          %d\n", out.Ledger)
+		_, _ = fmt.Fprintf(w, "ledger:          %d\n", out.Ledger)
 	}
 	if out.CreatedAt > 0 {
-		fmt.Fprintf(w, "created at:      %d\n", out.CreatedAt)
+		_, _ = fmt.Fprintf(w, "created at:      %d\n", out.CreatedAt)
 	}
 	if out.FeePaid > 0 {
-		fmt.Fprintf(w, "fee paid:        %d stroops\n", out.FeePaid)
+		_, _ = fmt.Fprintf(w, "fee paid:        %d stroops\n", out.FeePaid)
 	}
 	if out.MaxFee > 0 {
-		fmt.Fprintf(w, "max fee:         %d stroops\n", out.MaxFee)
+		_, _ = fmt.Fprintf(w, "max fee:         %d stroops\n", out.MaxFee)
 	}
 	if out.OperationCount > 0 {
-		fmt.Fprintf(w, "operation count: %d\n", out.OperationCount)
+		_, _ = fmt.Fprintf(w, "operation count: %d\n", out.OperationCount)
 	}
 	if out.ResultXDR != "" {
-		fmt.Fprintf(w, "result XDR:      %s\n", out.ResultXDR)
+		_, _ = fmt.Fprintf(w, "result XDR:      %s\n", out.ResultXDR)
 	}
 	if out.EnvelopeXDR != "" {
-		fmt.Fprintf(w, "envelope XDR:    %s\n", out.EnvelopeXDR)
+		_, _ = fmt.Fprintf(w, "envelope XDR:    %s\n", out.EnvelopeXDR)
 	}
 	if out.ResultMetaXDR != "" {
-		fmt.Fprintf(w, "result meta XDR: %s\n", out.ResultMetaXDR)
+		_, _ = fmt.Fprintf(w, "result meta XDR: %s\n", out.ResultMetaXDR)
 	}
 	if out.FeeMetaXDR != "" {
-		fmt.Fprintf(w, "fee meta XDR:    %s\n", out.FeeMetaXDR)
+		_, _ = fmt.Fprintf(w, "fee meta XDR:    %s\n", out.FeeMetaXDR)
 	}
 	if out.Memo != "" {
-		fmt.Fprintf(w, "memo:            %s\n", out.Memo)
+		_, _ = fmt.Fprintf(w, "memo:            %s\n", out.Memo)
 	}
 	if len(out.Signatures) > 0 {
-		fmt.Fprintf(w, "signatures:      %d\n", len(out.Signatures))
+		_, _ = fmt.Fprintf(w, "signatures:      %d\n", len(out.Signatures))
 		for i, sig := range out.Signatures {
-			fmt.Fprintf(w, "  [%d]: %s\n", i, sig)
+			_, _ = fmt.Fprintf(w, "  [%d]: %s\n", i, sig)
 		}
 	}
 	if out.TimeBounds != nil {
-		fmt.Fprintf(w, "time bounds:\n")
-		fmt.Fprintf(w, "  min time: %d\n", out.TimeBounds.MinTime)
-		fmt.Fprintf(w, "  max time: %d\n", out.TimeBounds.MaxTime)
+		_, _ = fmt.Fprintf(w, "time bounds:\n")
+		_, _ = fmt.Fprintf(w, "  min time: %d\n", out.TimeBounds.MinTime)
+		_, _ = fmt.Fprintf(w, "  max time: %d\n", out.TimeBounds.MaxTime)
 	}
 }
 

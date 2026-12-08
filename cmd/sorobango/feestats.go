@@ -16,15 +16,15 @@ type feeStatsOutput struct {
 }
 
 func printFeeStats(w io.Writer, out feeStatsOutput) {
-	fmt.Fprintf(w, "latest ledger:               %d\n", out.LatestLedger)
+	_, _ = fmt.Fprintf(w, "latest ledger:               %d\n", out.LatestLedger)
 	_, _ = fmt.Fprintln(w, "\n--- Soroban Transactions ---")
-	fmt.Fprintf(w, "transaction count:           %d (across %d ledgers)\n", out.SorobanInclusionFee.TransactionCount, out.SorobanInclusionFee.LedgerCount)
-	fmt.Fprintf(w, "min / mode / max:            %s / %s / %s stroops\n", out.SorobanInclusionFee.Min, out.SorobanInclusionFee.Mode, out.SorobanInclusionFee.Max)
-	fmt.Fprintf(w, "p50 (median) / p90 / p99:    %s / %s / %s stroops\n", out.SorobanInclusionFee.P50, out.SorobanInclusionFee.P90, out.SorobanInclusionFee.P99)
+	_, _ = fmt.Fprintf(w, "transaction count:           %d (across %d ledgers)\n", out.SorobanInclusionFee.TransactionCount, out.SorobanInclusionFee.LedgerCount)
+	_, _ = fmt.Fprintf(w, "min / mode / max:            %s / %s / %s stroops\n", out.SorobanInclusionFee.Min, out.SorobanInclusionFee.Mode, out.SorobanInclusionFee.Max)
+	_, _ = fmt.Fprintf(w, "p50 (median) / p90 / p99:    %s / %s / %s stroops\n", out.SorobanInclusionFee.P50, out.SorobanInclusionFee.P90, out.SorobanInclusionFee.P99)
 	_, _ = fmt.Fprintln(w, "\n--- Classic Transactions ---")
-	fmt.Fprintf(w, "transaction count:           %d (across %d ledgers)\n", out.InclusionFee.TransactionCount, out.InclusionFee.LedgerCount)
-	fmt.Fprintf(w, "min / mode / max:            %s / %s / %s stroops\n", out.InclusionFee.Min, out.InclusionFee.Mode, out.InclusionFee.Max)
-	fmt.Fprintf(w, "p50 (median) / p90 / p99:    %s / %s / %s stroops\n", out.InclusionFee.P50, out.InclusionFee.P90, out.InclusionFee.P99)
+	_, _ = fmt.Fprintf(w, "transaction count:           %d (across %d ledgers)\n", out.InclusionFee.TransactionCount, out.InclusionFee.LedgerCount)
+	_, _ = fmt.Fprintf(w, "min / mode / max:            %s / %s / %s stroops\n", out.InclusionFee.Min, out.InclusionFee.Mode, out.InclusionFee.Max)
+	_, _ = fmt.Fprintf(w, "p50 (median) / p90 / p99:    %s / %s / %s stroops\n", out.InclusionFee.P50, out.InclusionFee.P90, out.InclusionFee.P99)
 }
 
 func newFeeStatsCommand(opts *options) *cobra.Command {

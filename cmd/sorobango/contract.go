@@ -48,15 +48,15 @@ func newContractDataOutput(contractID, durability string, data *soroban.Contract
 }
 
 func printContractData(w io.Writer, out contractDataOutput) {
-	fmt.Fprintf(w, "contract:      %s\n", out.ContractID)
-	fmt.Fprintf(w, "durability:    %s\n", out.Durability)
-	fmt.Fprintf(w, "value:         %s\n", out.Value)
-	fmt.Fprintf(w, "value type:    %s\n", out.ValueType)
-	fmt.Fprintf(w, "last modified: ledger %d\n", out.LastModifiedLedgerSeq)
+	_, _ = fmt.Fprintf(w, "contract:      %s\n", out.ContractID)
+	_, _ = fmt.Fprintf(w, "durability:    %s\n", out.Durability)
+	_, _ = fmt.Fprintf(w, "value:         %s\n", out.Value)
+	_, _ = fmt.Fprintf(w, "value type:    %s\n", out.ValueType)
+	_, _ = fmt.Fprintf(w, "last modified: ledger %d\n", out.LastModifiedLedgerSeq)
 	if out.LiveUntilLedgerSeq != nil {
-		fmt.Fprintf(w, "live until:    ledger %d\n", *out.LiveUntilLedgerSeq)
+		_, _ = fmt.Fprintf(w, "live until:    ledger %d\n", *out.LiveUntilLedgerSeq)
 	}
-	fmt.Fprintf(w, "latest ledger: %d\n", out.LatestLedger)
+	_, _ = fmt.Fprintf(w, "latest ledger: %d\n", out.LatestLedger)
 }
 
 // parseDurability maps the flag value onto the XDR enum.

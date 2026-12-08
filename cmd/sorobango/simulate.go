@@ -40,51 +40,51 @@ func readEnvelope(cmd *cobra.Command, arg string) (string, error) {
 }
 
 func printSimulation(w io.Writer, resp *soroban.SimulateTransactionResponse) {
-	fmt.Fprintf(w, "latest ledger:    %d\n", resp.LatestLedger)
+	_, _ = fmt.Fprintf(w, "latest ledger:    %d\n", resp.LatestLedger)
 
 	if fee, err := resp.MinResourceFeeInt64(); err == nil {
-		fmt.Fprintf(w, "min resource fee: %d stroops\n", fee)
+		_, _ = fmt.Fprintf(w, "min resource fee: %d stroops\n", fee)
 	} else if resp.MinResourceFee != "" {
-		fmt.Fprintf(w, "min resource fee: %s\n", resp.MinResourceFee)
+		_, _ = fmt.Fprintf(w, "min resource fee: %s\n", resp.MinResourceFee)
 	}
 
 	if resp.Err() != nil {
-		fmt.Fprintf(w, "\nsimulation failed: %s\n", resp.Error)
+		_, _ = fmt.Fprintf(w, "\nsimulation failed: %s\n", resp.Error)
 		// The diagnostic events are usually the only explanation of why a host
 		// call failed, so they are worth printing even unparsed.
 		if len(resp.Events) > 0 {
-			fmt.Fprintf(w, "\ndiagnostic events (%d):\n", len(resp.Events))
+			_, _ = fmt.Fprintf(w, "\ndiagnostic events (%d):\n", len(resp.Events))
 			for _, event := range resp.Events {
-				fmt.Fprintf(w, "  %s\n", event)
+				_, _ = fmt.Fprintf(w, "  %s\n", event)
 			}
 		}
 		return
 	}
 
 	for i, result := range resp.Results {
-		fmt.Fprintf(w, "\nresult %d:\n", i)
+		_, _ = fmt.Fprintf(w, "\nresult %d:\n", i)
 
 		var value xdr.ScVal
 		if err := xdr.SafeUnmarshalBase64(result.XDR, &value); err == nil {
-			fmt.Fprintf(w, "  returns:      %s (%s)\n", formatScVal(value), value.Type)
+			_, _ = fmt.Fprintf(w, "  returns:      %s (%s)\n", formatScVal(value), value.Type)
 		} else {
-			fmt.Fprintf(w, "  returns:      %s\n", result.XDR)
+			_, _ = fmt.Fprintf(w, "  returns:      %s\n", result.XDR)
 		}
 		if len(result.Auth) > 0 {
-			fmt.Fprintf(w, "  auth entries: %d\n", len(result.Auth))
+			_, _ = fmt.Fprintf(w, "  auth entries: %d\n", len(result.Auth))
 		}
 	}
 
 	if len(resp.StateChanges) > 0 {
-		fmt.Fprintf(w, "\nstate changes (%d):\n", len(resp.StateChanges))
+		_, _ = fmt.Fprintf(w, "\nstate changes (%d):\n", len(resp.StateChanges))
 		for _, change := range resp.StateChanges {
-			fmt.Fprintf(w, "  %-8s %s\n", change.Type, change.Key)
+			_, _ = fmt.Fprintf(w, "  %-8s %s\n", change.Type, change.Key)
 		}
 	}
 
 	if resp.NeedsRestore() {
-		fmt.Fprintf(w, "\narchived entries must be restored before submitting")
-		fmt.Fprintf(w, " (restore fee %s stroops)\n", resp.RestorePreamble.MinResourceFee)
+		_, _ = fmt.Fprintf(w, "\narchived entries must be restored before submitting")
+		_, _ = fmt.Fprintf(w, " (restore fee %s stroops)\n", resp.RestorePreamble.MinResourceFee)
 	}
 }
 

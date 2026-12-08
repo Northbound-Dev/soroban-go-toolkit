@@ -20,7 +20,7 @@ func main() {
 	defer stop()
 
 	if err := newRootCommand().ExecuteContext(ctx); err != nil {
-		fmt.Fprintln(os.Stderr, "sorobango:", err)
+		_, _ = fmt.Fprintln(os.Stderr, "sorobango:", err)
 		os.Exit(1)
 	}
 }

@@ -65,33 +65,33 @@ func newSendOutput(resp *soroban.SendTransactionResponse) sendOutput {
 
 func printSend(w io.Writer, out sendOutput) {
 	if out.Status != "" {
-		fmt.Fprintf(w, "status:         %s\n", out.Status)
+		_, _ = fmt.Fprintf(w, "status:         %s\n", out.Status)
 	}
-	fmt.Fprintf(w, "hash:           %s\n", out.Hash)
-	fmt.Fprintf(w, "latest ledger:  %d\n", out.LatestLedger)
+	_, _ = fmt.Fprintf(w, "hash:           %s\n", out.Hash)
+	_, _ = fmt.Fprintf(w, "latest ledger:  %d\n", out.LatestLedger)
 	if out.LatestLedgerCloseTime != "" {
-		fmt.Fprintf(w, "close time:     %s\n", out.LatestLedgerCloseTime)
+		_, _ = fmt.Fprintf(w, "close time:     %s\n", out.LatestLedgerCloseTime)
 	}
 	if out.ErrorResultXDR != "" {
-		fmt.Fprintf(w, "error result:   %s\n", out.ErrorResultXDR)
+		_, _ = fmt.Fprintf(w, "error result:   %s\n", out.ErrorResultXDR)
 	}
 	if len(out.DiagnosticEventsXDR) > 0 {
-		fmt.Fprintf(w, "events:         %d diagnostic event(s)\n", len(out.DiagnosticEventsXDR))
+		_, _ = fmt.Fprintf(w, "events:         %d diagnostic event(s)\n", len(out.DiagnosticEventsXDR))
 	}
 	if out.FeeCharged > 0 {
-		fmt.Fprintf(w, "fee charged:    %d stroops\n", out.FeeCharged)
+		_, _ = fmt.Fprintf(w, "fee charged:    %d stroops\n", out.FeeCharged)
 	}
 	if out.MemoXDR != "" {
-		fmt.Fprintf(w, "memo XDR:       %s\n", out.MemoXDR)
+		_, _ = fmt.Fprintf(w, "memo XDR:       %s\n", out.MemoXDR)
 	}
 	if out.SorobanMetaXDR != "" {
-		fmt.Fprintf(w, "soroban meta XDR: %s\n", out.SorobanMetaXDR)
+		_, _ = fmt.Fprintf(w, "soroban meta XDR: %s\n", out.SorobanMetaXDR)
 	}
 	if out.ResultXDR != "" {
-		fmt.Fprintf(w, "result XDR:     %s\n", out.ResultXDR)
+		_, _ = fmt.Fprintf(w, "result XDR:     %s\n", out.ResultXDR)
 	}
 	if out.FeeMetaXDR != "" {
-		fmt.Fprintf(w, "fee meta XDR:   %s\n", out.FeeMetaXDR)
+		_, _ = fmt.Fprintf(w, "fee meta XDR:   %s\n", out.FeeMetaXDR)
 	}
 }
 

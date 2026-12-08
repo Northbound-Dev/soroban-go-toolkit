@@ -31,7 +31,7 @@ func main() {
 	flag.Parse()
 
 	if err := run(*rpcURL, *contractID); err != nil {
-		fmt.Fprintln(os.Stderr, "quickstart:", err)
+		_, _ = fmt.Fprintln(os.Stderr, "quickstart:", err)
 		os.Exit(1)
 	}
 }
@@ -47,7 +47,7 @@ func run(rpcURL, contractID string) error {
 	ctx, cancel := context.WithTimeout(context.Background(), 45*time.Second)
 	defer cancel()
 
-	fmt.Printf("endpoint: %s\n\n", client.Endpoint())
+	_, _ = fmt.Printf("endpoint: %s\n\n", client.Endpoint())
 
 	if err := showHealth(ctx, client); err != nil {
 		return err
@@ -57,7 +57,7 @@ func run(rpcURL, contractID string) error {
 	}
 
 	if contractID == "" {
-		fmt.Println("\nPass -contract C... to also read a contract's instance entry.")
+		_, _ = fmt.Println("\nPass -contract C... to also read a contract's instance entry.")
 		return nil
 	}
 	return showContractInstance(ctx, client, contractID)
@@ -69,10 +69,10 @@ func showHealth(ctx context.Context, client *soroban.Client) error {
 		return fmt.Errorf("getHealth: %w", err)
 	}
 
-	fmt.Printf("health:        %s\n", health.Status)
+	_, _ = fmt.Printf("health:        %s\n", health.Status)
 	// Servers on older builds omit the ledger range.
 	if health.LatestLedger > 0 {
-		fmt.Printf("ledgers held:  %d to %d\n", health.OldestLedger, health.LatestLedger)
+		_, _ = fmt.Printf("ledgers held:  %d to %d\n", health.OldestLedger, health.LatestLedger)
 	}
 
 	if !health.Healthy() {
@@ -87,14 +87,14 @@ func showLatestLedger(ctx context.Context, client *soroban.Client) error {
 		return fmt.Errorf("getLatestLedger: %w", err)
 	}
 
-	fmt.Printf("latest ledger: %d\n", ledger.Sequence)
-	fmt.Printf("protocol:      %d\n", ledger.ProtocolVersion)
-	fmt.Printf("ledger hash:   %s\n", ledger.ID)
+	_, _ = fmt.Printf("latest ledger: %d\n", ledger.Sequence)
+	_, _ = fmt.Printf("protocol:      %d\n", ledger.ProtocolVersion)
+	_, _ = fmt.Printf("ledger hash:   %s\n", ledger.ID)
 	return nil
 }
 
 func showContractInstance(ctx context.Context, client *soroban.Client, contractID string) error {
-	fmt.Printf("\nreading the instance entry for %s\n", contractID)
+	_, _ = fmt.Printf("\nreading the instance entry for %s\n", contractID)
 
 	data, err := client.GetContractInstance(ctx, contractID)
 	if errors.Is(err, soroban.ErrEntryNotFound) {
@@ -106,12 +106,12 @@ func showContractInstance(ctx context.Context, client *soroban.Client, contractI
 		return fmt.Errorf("getContractData: %w", err)
 	}
 
-	fmt.Printf("  deployed:      yes\n")
-	fmt.Printf("  value type:    %s\n", data.Value().Type)
-	fmt.Printf("  last modified: ledger %d\n", data.LastModifiedLedgerSeq)
+	_, _ = fmt.Printf("  deployed:      yes\n")
+	_, _ = fmt.Printf("  value type:    %s\n", data.Value().Type)
+	_, _ = fmt.Printf("  last modified: ledger %d\n", data.LastModifiedLedgerSeq)
 	if data.LiveUntilLedgerSeq != nil {
-		fmt.Printf("  live until:    ledger %d\n", *data.LiveUntilLedgerSeq)
+		_, _ = fmt.Printf("  live until:    ledger %d\n", *data.LiveUntilLedgerSeq)
 	}
-	fmt.Printf("  read at:       ledger %d\n", data.LatestLedger)
+	_, _ = fmt.Printf("  read at:       ledger %d\n", data.LatestLedger)
 	return nil
 }

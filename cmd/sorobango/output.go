@@ -21,8 +21,25 @@ func emit(cmd *cobra.Command, asJSON bool, v any, human func(w io.Writer)) error
 		return encoder.Encode(v)
 	}
 
-	human(w)
-	return nil
+	output := &outputWriter{writer: w}
+	human(output)
+	return output.err
+}
+
+// outputWriter saves the first write error so renderers can format the output
+// without checking each individual write.
+type outputWriter struct {
+	writer io.Writer
+	err    error
+}
+
+func (w *outputWriter) Write(p []byte) (int, error) {
+	if w.err != nil {
+		return 0, w.err
+	}
+	n, err := w.writer.Write(p)
+	w.err = err
+	return n, err
 }
 
 // formatScVal renders a contract value for human output. Scalars are printed

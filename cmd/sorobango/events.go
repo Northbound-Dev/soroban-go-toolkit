@@ -57,10 +57,10 @@ func newEventsOutput(resp *soroban.GetEventsResponse) eventsOutput {
 }
 
 func printEvents(w io.Writer, out eventsOutput) {
-	fmt.Fprintf(w, "latest ledger: %d\n", out.LatestLedger)
-	fmt.Fprintf(w, "found:         %d events\n", len(out.Events))
+	_, _ = fmt.Fprintf(w, "latest ledger: %d\n", out.LatestLedger)
+	_, _ = fmt.Fprintf(w, "found:         %d events\n", len(out.Events))
 	if out.Cursor != "" {
-		fmt.Fprintf(w, "cursor:        %s\n", out.Cursor)
+		_, _ = fmt.Fprintf(w, "cursor:        %s\n", out.Cursor)
 	}
 	_, _ = fmt.Fprintln(w)
 
@@ -68,21 +68,21 @@ func printEvents(w io.Writer, out eventsOutput) {
 		if i > 0 {
 			_, _ = fmt.Fprintln(w)
 		}
-		fmt.Fprintf(w, "event %d:\n", i+1)
-		fmt.Fprintf(w, "  contract:    %s\n", event.ContractAddress)
-		fmt.Fprintf(w, "  topics:      %q\n", event.Topics)
-		fmt.Fprintf(w, "  data:        %s\n", event.Data)
-		fmt.Fprintf(w, "  ledger:      %d\n", event.Ledger)
-		fmt.Fprintf(w, "  ledger time: %d\n", event.LedgerCloseTime)
-		fmt.Fprintf(w, "  id:          %s\n", event.ID)
+		_, _ = fmt.Fprintf(w, "event %d:\n", i+1)
+		_, _ = fmt.Fprintf(w, "  contract:    %s\n", event.ContractAddress)
+		_, _ = fmt.Fprintf(w, "  topics:      %q\n", event.Topics)
+		_, _ = fmt.Fprintf(w, "  data:        %s\n", event.Data)
+		_, _ = fmt.Fprintf(w, "  ledger:      %d\n", event.Ledger)
+		_, _ = fmt.Fprintf(w, "  ledger time: %d\n", event.LedgerCloseTime)
+		_, _ = fmt.Fprintf(w, "  id:          %s\n", event.ID)
 		if event.Type != "" {
-			fmt.Fprintf(w, "  type:        %s\n", event.Type)
+			_, _ = fmt.Fprintf(w, "  type:        %s\n", event.Type)
 		}
 		if event.TransactionHash != "" {
-			fmt.Fprintf(w, "  tx hash:     %s\n", event.TransactionHash)
+			_, _ = fmt.Fprintf(w, "  tx hash:     %s\n", event.TransactionHash)
 		}
 		if event.PagingToken != "" {
-			fmt.Fprintf(w, "  paging tok:  %s\n", event.PagingToken)
+			_, _ = fmt.Fprintf(w, "  paging tok:  %s\n", event.PagingToken)
 		}
 	}
 }

@@ -19,22 +19,22 @@ type transactionsOutput struct {
 }
 
 func printTransactions(w io.Writer, out transactionsOutput) {
-	fmt.Fprintf(w, "latest ledger: %d\n", out.LatestLedger)
+	_, _ = fmt.Fprintf(w, "latest ledger: %d\n", out.LatestLedger)
 	if out.OldestLedger > 0 {
-		fmt.Fprintf(w, "oldest ledger: %d\n", out.OldestLedger)
+		_, _ = fmt.Fprintf(w, "oldest ledger: %d\n", out.OldestLedger)
 	}
-	fmt.Fprintf(w, "transactions:  %d returned\n", len(out.Transactions))
+	_, _ = fmt.Fprintf(w, "transactions:  %d returned\n", len(out.Transactions))
 	if out.Cursor != "" {
-		fmt.Fprintf(w, "next cursor:   %s\n", out.Cursor)
+		_, _ = fmt.Fprintf(w, "next cursor:   %s\n", out.Cursor)
 	}
 	_, _ = fmt.Fprintln(w)
 
 	for i, tx := range out.Transactions {
-		fmt.Fprintf(w, "[%d] Ledger %d | Status: %s | AppOrder: %d\n", i+1, tx.Ledger, tx.Status, tx.ApplicationOrder)
-		fmt.Fprintf(w, "    result XDR:   %s\n", tx.ResultXDR)
-		fmt.Fprintf(w, "    envelope XDR: %s\n", tx.EnvelopeXDR)
+		_, _ = fmt.Fprintf(w, "[%d] Ledger %d | Status: %s | AppOrder: %d\n", i+1, tx.Ledger, tx.Status, tx.ApplicationOrder)
+		_, _ = fmt.Fprintf(w, "    result XDR:   %s\n", tx.ResultXDR)
+		_, _ = fmt.Fprintf(w, "    envelope XDR: %s\n", tx.EnvelopeXDR)
 		if len(tx.DiagnosticEventsXDR) > 0 {
-			fmt.Fprintf(w, "    events:       %d diagnostic events\n", len(tx.DiagnosticEventsXDR))
+			_, _ = fmt.Fprintf(w, "    events:       %d diagnostic events\n", len(tx.DiagnosticEventsXDR))
 		}
 	}
 }

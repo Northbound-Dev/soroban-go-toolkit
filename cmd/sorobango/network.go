@@ -27,8 +27,8 @@ func newNetworkOutput(resp *soroban.NetworkResponse) networkOutput {
 }
 
 func printNetwork(w io.Writer, out networkOutput) {
-	fmt.Fprintf(w, "passport:         %s\n", out.Passport)
-	fmt.Fprintf(w, "protocol version: %d\n", out.ProtocolVersion)
+	_, _ = fmt.Fprintf(w, "passport:         %s\n", out.Passport)
+	_, _ = fmt.Fprintf(w, "protocol version: %d\n", out.ProtocolVersion)
 }
 
 // newNetworkCommand creates the sorobango network command.
@@ -79,8 +79,8 @@ func newVersionInfoOutput(resp *soroban.VersionInfoResponse) versionInfoOutput {
 }
 
 func printVersionInfo(w io.Writer, out versionInfoOutput) {
-	fmt.Fprintf(w, "core version:          %s\n", out.CoreVersion)
-	fmt.Fprintf(w, "stellar-core version:  %s\n", out.StellarCoreVersion)
+	_, _ = fmt.Fprintf(w, "core version:          %s\n", out.CoreVersion)
+	_, _ = fmt.Fprintf(w, "stellar-core version:  %s\n", out.StellarCoreVersion)
 }
 
 // newVersionInfoCommand creates the sorobango version command.
